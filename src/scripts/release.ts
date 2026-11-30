@@ -2,7 +2,7 @@
 // the moment, and in the browser it asks GitHub again, so it names a newer release
 // without a rebuild of the site.
 
-const API = "https://api.github.com/repos/ilien-dev/anzu/releases/latest";
+const API = "https://api.github.com/repos/illien-dev/anzu/releases/latest";
 
 export interface Release {
   version: string;

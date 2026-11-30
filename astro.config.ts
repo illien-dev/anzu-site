@@ -2,7 +2,7 @@ import { defineConfig } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
-  site: "https://anzu.ilien.dev",
+  site: "https://anzu.illien.dev",
   output: "static",
   i18n: {
     locales: ["en", "es"],

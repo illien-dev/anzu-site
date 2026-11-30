@@ -5,7 +5,7 @@
 import { get } from "node:https";
 import { parseRelease, type Release } from "./release";
 
-const URL = "https://api.github.com/repos/ilien-dev/anzu/releases/latest";
+const URL = "https://api.github.com/repos/illien-dev/anzu/releases/latest";
 
 let pending: Promise<Release | null> | undefined;
 

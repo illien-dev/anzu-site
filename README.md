@@ -1,6 +1,6 @@
 # Anzu site
 
-The product page of [Anzu](https://github.com/ilien-dev/anzu): Astro, Tailwind and
+The product page of [Anzu](https://github.com/illien-dev/anzu): Astro, Tailwind and
 TypeScript, built with Bun. English at `/`, Spanish at `/es/`. The theme follows the
 system.
 
