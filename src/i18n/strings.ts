@@ -66,12 +66,12 @@ export interface Strings {
   footer: { legal: string; satsuoni: string; trademark: string; license: string; source: string };
 }
 
-const RELEASES = "https://github.com/ilien-dev/anzu/releases/latest";
+const RELEASES = "https://github.com/illien-dev/anzu/releases/latest";
 export const LINKS = {
   releases: RELEASES,
-  repo: "https://github.com/ilien-dev/anzu",
+  repo: "https://github.com/illien-dev/anzu",
   satsuoni: "https://github.com/Satsuoni/DeDRM_tools",
-  ogmios: "https://github.com/ilien-dev/ogmios",
+  ogmios: "https://github.com/illien-dev/ogmios",
 };
 
 export const en: Strings = {

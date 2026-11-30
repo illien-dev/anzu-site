@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://anzu.ilien.dev/sitemap.xml
+Sitemap: https://anzu.illien.dev/sitemap.xml
