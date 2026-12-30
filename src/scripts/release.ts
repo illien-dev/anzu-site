@@ -17,6 +17,14 @@ export function parseRelease(json: unknown): Release | null {
   return { version: tag.replace(/^v/, ""), date };
 }
 
+/** The first entry of the Atom feed of releases, which is the latest one. */
+export function parseFeed(xml: string): Release | null {
+  const entry = /<entry>([\s\S]*?)<\/entry>/.exec(xml)?.[1] ?? "";
+  const tag = /\/releases\/tag\/([^"]+)"/.exec(entry)?.[1];
+  const date = /<updated>([^<]+)<\/updated>/.exec(entry)?.[1];
+  return parseRelease({ tag_name: tag, published_at: date });
+}
+
 /** "Version 0.8.1 · Nov 16, 2026", in the language of the page. */
 export function releaseLabel(release: Release, prefix: string, locale: string): string {
   const day = new Date(release.date).toLocaleDateString(locale, {
