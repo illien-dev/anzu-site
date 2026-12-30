@@ -79,7 +79,7 @@ export const en: Strings = {
   htmlLang: "en",
   title: "Anzu: convert Kindle books to EPUB on Windows, no Calibre",
   description:
-    "Free Windows app that turns the books you downloaded with Kindle for PC into EPUB, ready for a Kobo or any other e-reader. It reads KFX on its own, so there's no Calibre or plugin to set up. For personal use with books you bought.",
+    "Anzu is a free Windows app that converts Kindle books to EPUB, so you can read the ones you bought on a Kobo. It opens KFX itself and you don't need Calibre.",
   skip: "Skip to content",
   nav: { how: "How it works", responsible: "Use responsibly", faq: "Questions", github: "GitHub", label: "Main" },
   langSwitch: { label: "Language", other: "Español", otherHref: "/es/", current: "English" },
@@ -226,9 +226,9 @@ export const en: Strings = {
 export const es: Strings = {
   lang: "es",
   htmlLang: "es",
-  title: "Anzu: convierte libros de Kindle a EPUB en Windows, sin Calibre",
+  title: "Anzu: convierte libros Kindle a EPUB en Windows, sin Calibre",
   description:
-    "App gratuita para Windows que convierte a EPUB los libros que descargaste con Kindle para PC, listos para un Kobo u otro lector electrónico. Lee el formato KFX por su cuenta, sin Calibre ni complementos. Para uso personal con libros que compraste.",
+    "App gratis para Windows que pasa los libros que compraste de Kindle a EPUB, para leerlos en un Kobo u otro lector. Abre el KFX por su cuenta, sin Calibre.",
   skip: "Saltar al contenido",
   nav: { how: "Cómo funciona", responsible: "Uso responsable", faq: "Preguntas", github: "GitHub", label: "Principal" },
   langSwitch: { label: "Idioma", other: "English", otherHref: "/", current: "Español" },
