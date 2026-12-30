@@ -50,7 +50,21 @@ To see the same demo in a native window, for comparison: `cargo run -p anzu -- -
 - Output directory: `dist`
 - Environment variable: `BUN_VERSION` = `1.4.0`
 
-`public/_headers` serves the WebAssembly with its type and caches the fonts.
+`public/_headers` sends the security headers, serves the WebAssembly with its type and
+caches the fonts and the demo.
+
+## Fonts
+
+`public/fonts` holds cuts of the fonts, so that they arrive with the first paint: Latin-1
+and common punctuation for Inter and Space Grotesk, ASCII for JetBrains Mono, which only
+sets a file path. A character outside them needs a new cut, made with `pyftsubset`
+(fonttools) from the original font:
+
+```sh
+pyftsubset Inter-Regular.otf --flavor=woff2 --output-file=public/fonts/Inter-Regular.woff2 \
+  --layout-features=kern,calt,liga,ccmp,locl,mark,mkmk,tnum \
+  --unicodes=U+0020-007E,U+00A0-00FF,U+0131,U+0152-0153,U+2010-2015,U+2018-201E,U+2020-2022,U+2026,U+2030,U+2039-203A,U+20AC,U+2122,U+2190-2193,U+2212
+```
 
 ## License
 

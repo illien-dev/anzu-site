@@ -1,4 +1,8 @@
-@import "tailwindcss";
+/* Class names are read only from the markup: the texts, the scripts and the other folders
+   hold words that read like one ("visible", "filter"). */
+@import "tailwindcss" source(none);
+@source "../components";
+@source "../layouts";
 
 /* The type of the app itself (crates/anzu/assets/fonts), served from the site:
    Inter for reading, Space Grotesk for headings and the name. JetBrains Mono stays for
@@ -26,6 +30,36 @@
   src: url("/fonts/JetBrainsMono-Bold.woff2") format("woff2");
   font-weight: 700;
   font-display: swap;
+}
+
+/* What shows until the fonts arrive: Arial with the measures of each of them, so the text
+   keeps its place when it changes. */
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial");
+  font-weight: 400;
+  size-adjust: 105.92%;
+  ascent-override: 91.46%;
+  descent-override: 22.8%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial Bold");
+  font-weight: 600 700;
+  size-adjust: 100.07%;
+  ascent-override: 96.81%;
+  descent-override: 24.13%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Space Grotesk Fallback";
+  src: local("Arial Bold");
+  font-weight: 700;
+  size-adjust: 100.64%;
+  ascent-override: 97.78%;
+  descent-override: 29.01%;
+  line-gap-override: 0%;
 }
 
 /* The palettes of the app (crates/anzu/src/ui/theme.rs): "Coloured paper". Ink on cool
@@ -102,8 +136,8 @@
 
 @theme inline {
   --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
-  --font-sans: "Inter", ui-sans-serif, "Segoe UI", system-ui, sans-serif;
-  --font-display: "Space Grotesk", "Inter", ui-sans-serif, "Segoe UI", sans-serif;
+  --font-sans: "Inter", "Inter Fallback", ui-sans-serif, "Segoe UI", system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Space Grotesk Fallback", "Inter", ui-sans-serif, "Segoe UI", sans-serif;
   --color-bg: var(--bg);
   --color-panel: var(--panel);
   --color-line: var(--line);
@@ -210,16 +244,6 @@ a {
     transform: translateY(3rem) scale(0.965);
   }
 }
-@keyframes draw-x {
-  from {
-    transform: scaleX(0);
-  }
-}
-@keyframes draw-y {
-  from {
-    transform: scaleY(0);
-  }
-}
 @keyframes slide-in {
   from {
     opacity: 0;
@@ -300,23 +324,6 @@ a {
     animation-timeline: view();
     animation-range: entry 10% entry 70%;
   }
-  .s-rule {
-    transform-origin: left;
-    animation: draw-x linear both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 80%;
-  }
-  .s-spine {
-    transform-origin: top;
-    animation: draw-y linear both;
-    animation-timeline: view();
-    animation-range: entry 25% exit 55%;
-  }
-  .s-fade {
-    animation: fade linear both;
-    animation-timeline: view();
-    animation-range: entry 20% cover 35%;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -331,9 +338,6 @@ a {
   /* Entrances tied to scrolling are motion too: content simply stays in place. */
   .s-rise,
   .s-row,
-  .s-rule,
-  .s-spine,
-  .s-fade,
   .path .seg,
   .path .file,
   .path .stamp,
