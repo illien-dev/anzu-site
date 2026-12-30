@@ -13,3 +13,10 @@ const { t } = Astro.props;
   <Hero t={t} />
   <Sections t={t} />
 </Base>
+
+<script>
+  // One script for the page, small enough to travel inside it (astro.config.ts).
+  import "../scripts/demo";
+  import "../scripts/ride";
+  import "../scripts/release-live";
+</script>

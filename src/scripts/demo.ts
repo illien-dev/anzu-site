@@ -2,6 +2,7 @@
 // `bun run demo:build`).
 
 import demoInfo from "../../public/demo/version.json";
+import { settled } from "./settled";
 
 interface AnzuDemo {
   start(canvas: HTMLCanvasElement, lang: string, theme: string, onEvent: (event: string) => void): Promise<void>;
@@ -45,8 +46,8 @@ function fit(stage: HTMLElement, viewport: HTMLElement): void {
     if ("full" in stage.dataset) return;
     stage.toggleAttribute("data-small", viewport.clientWidth / MIN_WIDTH < 0.8);
   };
+  // It reports the first size as well, before the first paint.
   new ResizeObserver(apply).observe(viewport);
-  apply();
 }
 
 /**
@@ -83,16 +84,31 @@ function fullSize(stage: HTMLElement): void {
   close.addEventListener("click", exit);
 }
 
+/**
+ * eframe puts an invisible text field beside its canvas to receive typing. The demo takes
+ * none, so the field stays out of the tab order and of what screen readers announce.
+ */
+function hideTextAgent(canvas: HTMLCanvasElement): void {
+  for (const input of canvas.parentElement?.querySelectorAll("input") ?? []) {
+    input.tabIndex = -1;
+    input.ariaHidden = "true";
+  }
+}
+
 async function start(stage: HTMLElement): Promise<void> {
   const canvas = stage.querySelector<HTMLCanvasElement>("[data-canvas]");
   if (!canvas) return;
   const dark = window.matchMedia("(prefers-color-scheme: dark)");
   try {
+    // Both files at once: the WebAssembly does not wait for the script that starts it.
+    const wasm = fetch(WASM_URL);
+    wasm.catch(() => {}); // Reported by the `await` below, not as an unhandled rejection.
     const module = await loadModule();
-    await module.default({ module_or_path: WASM_URL });
+    await module.default({ module_or_path: wasm });
     const demo = new module.Demo();
     await demo.start(canvas, stage.dataset.lang ?? "en", themeNow(dark), () => {});
     dark.addEventListener("change", () => demo.set_theme(themeNow(dark)));
+    hideTextAgent(canvas);
     // Reachable from the console, to try languages and themes by hand.
     (window as unknown as { anzuDemo: AnzuDemo }).anzuDemo = demo;
     // Let the first frames land before the window shows.
@@ -141,7 +157,7 @@ function init(): void {
     (entries) => {
       if (entries.some((e) => e.isIntersecting)) {
         seen.disconnect();
-        void start(stage);
+        void settled().then(() => start(stage));
       }
     },
     { rootMargin: "200px" },
