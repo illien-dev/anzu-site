@@ -21,7 +21,11 @@ if (!existsSync(join(app, "crates", "anzu-web"))) {
   process.exit(1);
 }
 
-await $`cargo build -p anzu-web --lib --profile web --target wasm32-unknown-unknown`.cwd(app);
+// With SIMD the renderer leaves out its scalar twin, a third of the code, and draws faster.
+// Every browser the page's styles work in has it (Chrome 91, Firefox 89, Safari 16.4).
+await $`cargo build -p anzu-web --lib --profile web --target wasm32-unknown-unknown`
+  .cwd(app)
+  .env({ ...process.env, RUSTFLAGS: "-C target-feature=+simd128" });
 
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
@@ -31,10 +35,14 @@ await $`wasm-bindgen --target web --no-typescript --out-dir ${out} ${wasm}`;
 const bg = join(out, "anzu_web_bg.wasm");
 await $`bun x wasm-opt -Os --strip-debug --strip-producers -o ${bg} ${bg}`.cwd(site);
 
+// wasm-bindgen writes readable JavaScript; the page downloads it as small as it gets.
+const glue = join(out, "anzu_web.js");
+await $`bun build ${glue} --minify --format=esm --outfile=${glue}`.cwd(site);
+
 const cargo = readFileSync(join(app, "Cargo.toml"), "utf8");
 const version = /\[workspace\.package\][^[]*?version\s*=\s*"([^"]+)"/s.exec(cargo)?.[1] ?? "unknown";
-// The files keep their names from one build to the next, and browsers keep them for an
-// hour: the page asks for them with this fingerprint, so a new build is never served stale.
+// The files keep their names from one build to the next, and browsers keep them for a
+// year: the page asks for them with this fingerprint, so a new build is never served stale.
 const hash = createHash("sha256");
 for (const file of ["anzu_web.js", "anzu_web_bg.wasm"]) hash.update(readFileSync(join(out, file)));
 const build = hash.digest("hex").slice(0, 12);

@@ -1,6 +1,16 @@
+# Always over HTTPS, and nothing on the site is guessed, framed or told where a visitor came from.
+/*
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Cross-Origin-Opener-Policy: same-origin
+# The page asks for these files with the fingerprint of their build (`?v=`).
 /demo/*
-  Cache-Control: public, max-age=3600, must-revalidate
+  Cache-Control: public, max-age=31536000, immutable
 /demo/anzu_web_bg.wasm
   Content-Type: application/wasm
 /fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+/_astro/*
   Cache-Control: public, max-age=31536000, immutable

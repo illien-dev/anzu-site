@@ -25,14 +25,20 @@ function progress(block: HTMLElement): number {
   return clamp((begin - rect.top) / (begin - end));
 }
 
+/**
+ * One frame of a block: it measures the page and returns what to write. All the blocks
+ * measure before any of them writes, so a frame never lays the page out twice.
+ */
+type Frame = () => () => void;
+
 /** The book of the step list rides the spine, lighting each step and the track it reaches. */
-function ride(list: HTMLElement): () => void {
+function ride(list: HTMLElement): Frame {
   const section = list.closest("section");
   const token = list.querySelector<HTMLElement>("[data-token]");
   const spine = list.querySelector<HTMLElement>("[data-spine]");
   const steps = [...list.querySelectorAll<HTMLElement>("li[data-stage]")];
   const bars = [...(section?.querySelectorAll<HTMLElement>("[data-bar]") ?? [])];
-  if (!token || !spine || steps.length === 0 || bars.length !== 3) return () => {};
+  if (!token || !spine || steps.length === 0 || bars.length !== 3) return () => () => {};
   list.toggleAttribute("data-on", true);
 
   return () => {
@@ -47,20 +53,9 @@ function ride(list: HTMLElement): () => void {
     // list is still coming in, it waits at that line instead of riding off screen.
     const lowest = innerHeight - END_MARGIN - token.offsetHeight / 2 - list.getBoundingClientRect().top;
     const y = Math.max(first, Math.min(first + (last - first) * clamp(p / TRAVEL), lowest));
-    // Before even the first step fits above that line, the book stays out of sight.
-    token.style.opacity = lowest >= first ? "1" : "0";
-    token.style.translate = `0 ${y - token.offsetHeight / 2}px`;
+    const top = y - token.offsetHeight / 2;
     // Clipped rather than scaled, so each colour of the spine stays beside its own steps.
     const shown = clamp((y - spine.offsetTop) / spine.offsetHeight);
-    spine.style.clipPath = `inset(0 0 ${(1 - shown) * 100}% 0)`;
-
-    let stage = 0;
-    steps.forEach((step, i) => {
-      const lit = dots[i]! <= y + 1;
-      step.toggleAttribute("data-lit", lit);
-      if (lit) stage = Number(step.dataset.stage);
-    });
-    token.dataset.stage = String(stage);
 
     // The stages of the track fill as the book crosses them: DRM up to the unlocking step,
     // Unlocked up to the converting step, EPUB in the last stretch.
@@ -70,21 +65,40 @@ function ride(list: HTMLElement): () => void {
       clamp((y - unlockAt) / (last - unlockAt)),
       clamp((p - TRAVEL) / (1 - TRAVEL)),
     ];
-    bars.forEach((bar, i) => (bar.style.transform = `scaleX(${fills[i]})`));
+
+    return () => {
+      // Before even the first step fits above that line, the book stays out of sight.
+      token.style.opacity = lowest >= first ? "1" : "0";
+      token.style.translate = `0 ${top}px`;
+      spine.style.clipPath = `inset(0 0 ${(1 - shown) * 100}% 0)`;
+
+      let stage = 0;
+      steps.forEach((step, i) => {
+        const lit = dots[i]! <= y + 1;
+        step.toggleAttribute("data-lit", lit);
+        if (lit) stage = Number(step.dataset.stage);
+      });
+      token.dataset.stage = String(stage);
+
+      bars.forEach((bar, i) => (bar.style.transform = `scaleX(${fills[i]})`));
+    };
   };
 }
 
 /** The path, the file and the facts play on their own stretch of the block's progress. */
-function reveal(block: HTMLElement): () => void {
-  return () => block.style.setProperty("--p", progress(block).toFixed(4));
+function reveal(block: HTMLElement): Frame {
+  return () => {
+    const p = progress(block).toFixed(4);
+    return () => block.style.setProperty("--p", p);
+  };
 }
 
 if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  const updates = [
+  const blocks = [
     ...[...document.querySelectorAll<HTMLElement>("[data-ride]")].map(ride),
     ...[...document.querySelectorAll<HTMLElement>("[data-reveal]")].map(reveal),
   ];
-  const update = () => updates.forEach((run) => run());
+  const update = () => blocks.map((measure) => measure()).forEach((write) => write());
   let queued = false;
   const schedule = () => {
     if (queued) return;
@@ -94,7 +108,10 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
       update();
     });
   };
-  update();
+  // Opened further down, the blocks may be on screen already. At the top they are far below,
+  // and measuring them can wait until the first screen is painted.
+  if (scrollY > 0 || location.hash) update();
+  else requestAnimationFrame(() => setTimeout(update));
   addEventListener("scroll", schedule, { passive: true });
   addEventListener("resize", schedule);
 }

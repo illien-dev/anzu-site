@@ -1,0 +1,19 @@
+# Anzu
+
+> Anzu is a free, open source Windows app. It converts the Kindle books you downloaded with the Kindle app for PC to EPUB, so you can read them on a Kobo or another e-reader. It is for personal use, with books you bought.
+
+- It runs on Windows 10 and 11 and needs the Kindle app from the Microsoft Store. There is no Mac or Linux version.
+- It has its own KFX to EPUB converter, so you don't need Calibre or a plugin. EPUB is the only format it writes.
+- It converts books of text. It can't convert comics, fixed layout books or dictionaries.
+- Anzu has no decryption code. Satsuoni's tool removes the DRM, and Anzu downloads it and checks it before each run.
+- Removing DRM is illegal in many countries and breaks Amazon's terms. Don't share the files.
+
+## Pages
+
+- [Anzu in English](https://anzu.illien.dev/): what it does, how it works, responsible use and questions
+- [Anzu en español](https://anzu.illien.dev/es/): qué hace, cómo funciona, uso responsable y preguntas
+
+## Download and source
+
+- [Latest release](https://github.com/illien-dev/anzu/releases/latest): the Windows download
+- [Source code](https://github.com/illien-dev/anzu): GPL-3.0 license

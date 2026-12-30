@@ -27,7 +27,7 @@ const FACT_ICONS = [
         <span class="m-unveil inline-block" style="--d:.1s">{t.hero.titleA}</span><br />
         <span class="m-unveil mt-[0.12em] inline-block rounded-[0.24em] bg-epub px-[0.2em] text-ink" style="--d:.22s">{t.hero.titleB}</span>
       </h1>
-      <p class="m-rise mt-7 max-w-[62ch] text-[15px] leading-[1.7] text-muted sm:text-base" style="--d:.38s">{t.hero.lead}</p>
+      <p data-lead class="m-rise mt-7 max-w-[62ch] text-[15px] leading-[1.7] text-muted sm:text-base" style="--d:.38s">{t.hero.lead}</p>
     </div>
     <div>
       <div class="m-rise flex flex-wrap items-center gap-x-4 gap-y-4" style="--d:.5s">
@@ -49,26 +49,22 @@ const FACT_ICONS = [
       <dl class="m-fade mt-6 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2" style="--d:.7s">
         {
           t.hero.facts.map((fact, i) => (
-            <div class="flex items-center gap-3 bg-panel px-3.5 py-3.5">
-              <span class="grid size-8 shrink-0 place-items-center rounded-[10px] text-ink" style={`background:${FACT_TINTS[i % 4]}`} aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" set:html={FACT_ICONS[i % 4]} />
-              </span>
-              <div class="min-w-0">
-                <dt class="text-[12px] text-muted">{fact.label}</dt>
-                <dd class="m-0 text-[14px] leading-snug font-semibold text-fg">{fact.value}</dd>
-              </div>
+            <div class="relative grid content-center bg-panel py-3.5 pr-3.5 pl-[58px]">
+              <dt class="text-[12px] text-muted">
+                <span class="absolute inset-y-0 left-3.5 my-auto grid size-8 place-items-center rounded-[10px] text-ink" style={`background:${FACT_TINTS[i % 4]}`} aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" set:html={FACT_ICONS[i % 4]} />
+                </span>
+                {fact.label}
+              </dt>
+              <dd class="m-0 text-[14px] leading-snug font-semibold text-fg">{fact.value}</dd>
             </div>
           ))
         }
       </dl>
     </div>
   </div>
-  <!-- The window keeps its real width, 1180 px plus its frame, wherever there is room. -->
+  {/* The window keeps its real width, 1180 px plus its frame, wherever there is room. */}
   <div class="m-window mx-auto mt-8 max-w-[1214px] px-4 sm:mt-10" style="--d:.55s">
     <Stage t={t} />
   </div>
 </section>
-
-<script>
-  import "../scripts/demo.ts";
-</script>
